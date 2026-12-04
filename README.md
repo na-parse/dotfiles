@@ -58,7 +58,7 @@ Swap the body of `secret()` in `alias.sh` to use another backend.
 `~/.ssh/authorized_keys` and sets `700`/`600` permissions. It never removes
 keys: revoking one means deleting it from the repo **and** from each host.
 On Windows OpenSSH Server, accounts in the Administrators group read
-`C:\ProgramData\sshdministrators_authorized_keys` instead; that file is
+`C:\ProgramData\ssh\administrators_authorized_keys` instead; that file is
 not managed here.
 
 ## Requirements

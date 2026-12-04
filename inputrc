@@ -1,0 +1,7 @@
+# ~/dotfiles/inputrc: readline config, $include-d by the ~/.inputrc stub.
+# Defining ~/.inputrc replaces /etc/inputrc, so pull in the system defaults
+# (key bindings; Git for Windows, Debian/Ubuntu) first, then override.
+$include /etc/inputrc
+
+# No beep or screen flash on invalid input / failed completion
+set bell-style none

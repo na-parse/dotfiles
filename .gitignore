@@ -1,0 +1,14 @@
+# Secrets never live in this repo - see secret() in alias.sh
+secrets/
+*.secret
+*.key
+*.pem
+
+# Machine-local scratch overrides
+*.local.sh
+
+# Claude Code project notes / cached commit messages
+.claude/
+
+# Backups written by install.sh
+*.pre-dotfiles.*

@@ -25,7 +25,7 @@ Update with `git -C ~/dotfiles pull`; new shells pick up changes immediately.
 | `bashrc`               | Entry point: env, prompt, layered address/alias load |
 | `profile`              | Login shell: sources `~/.bashrc`                     |
 | `inputrc`              | Readline config (includes `/etc/inputrc` first)      |
-| `bash_prompt.sh`       | Two-line PS1 with git branch/dirty state             |
+| `bash_prompt.sh`       | Two-line ASCII PS1 with exit code, git branch/dirty   |
 | `addresses.sh`         | Shell-local (unexported) service addresses           |
 | `alias.sh`             | Global aliases/functions, `secret()` reader          |
 | `alias-lambda-11.sh`   | Host override example (LAMBDA-11)                    |
@@ -63,4 +63,4 @@ not managed here.
 
 ## Requirements
 
-bash >= 4.2, git >= 2.13 (for `git status --porcelain=v1`).
+bash >= 4.4, git >= 2.13 (for `git status --porcelain=v1`).

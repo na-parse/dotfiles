@@ -66,6 +66,17 @@ _install_stub "$HOME/.inputrc" "# Managed by $DOTFILES/install.sh
 # =============================================================================
 _merge_keys "$DOTFILES/.ssh/authorized_keys" "$HOME/.ssh/authorized_keys"
 
+# =============================================================================
+# Git identity for commits made in this clone, only where none is configured
+# (ops VM accounts) - see update-from-host.sh
+# =============================================================================
+if ! git -C "$DOTFILES" config user.email >/dev/null; then
+    git -C "$DOTFILES" config user.name "na-parse"
+    git -C "$DOTFILES" config user.email \
+        "18557703+na-parse@users.noreply.github.com"
+    echo "git       repo-local identity set in $DOTFILES"
+fi
+
 # Git Bash prefers ~/.bash_profile over ~/.profile; warn if one shadows ours
 if [[ -f "$HOME/.bash_profile" ]]; then
     echo "note: ~/.bash_profile exists and takes precedence over ~/.profile;"

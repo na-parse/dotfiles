@@ -10,24 +10,59 @@ git clone git@github.com:na-parse/dotfiles.git ~/dotfiles
 ```
 
 `install.sh` writes thin stubs to `~/.bashrc`, `~/.profile` and `~/.inputrc`
-that source the files in this repo (older stubs are replaced in place), and merges `.ssh/authorized_keys` into
+that source the files in this repo, and merges `.ssh/authorized_keys` into
 `~/.ssh/authorized_keys`. Existing files are moved to
-`<file>.pre-dotfiles.<timestamp>`. Re-running it is a no-op. Stubs are used
-instead of symlinks because Git Bash `ln -s` silently creates copies unless
-Developer Mode and `MSYS=winsymlinks:nativestrict` are set.
+`<file>.pre-dotfiles.<timestamp>` (older stubs of ours are replaced in place).
+Where no git identity is configured it sets a repo-local one, so commits can
+be made on any host. Re-running it is a no-op. Stubs are used instead of
+symlinks because Git Bash `ln -s` silently creates copies unless Developer
+Mode and `MSYS=winsymlinks:nativestrict` are set.
 
-Update with `git -C ~/dotfiles pull`; new shells pick up changes immediately.
+Update with `git -C ~/dotfiles pull --ff-only`; new shells pick up changes
+immediately.
+
+### Servers (read-only deploy key)
+
+Servers clone with a shared **read-only** deploy key and never hold a
+credential that can write to GitHub. Pushes from a server use the operator's
+forwarded SSH agent (`ssh -A`), via `pushurl`:
+
+```bash
+# ~/.ssh/config
+Host github-dotfiles
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/deploy_dotfiles
+    IdentitiesOnly yes
+
+git clone git@github-dotfiles:na-parse/dotfiles.git ~/dotfiles
+git -C ~/dotfiles config remote.origin.pushurl git@github.com:na-parse/dotfiles.git
+~/dotfiles/install.sh
+```
+
+Without a forwarded agent the push fails cleanly. Commit on the server
+instead and pull it to a workstation:
+
+```bash
+~/dotfiles/update-from-host.sh na@xo     # fetch, show, fast-forward/merge
+git push                                 # then on xo: git pull --ff-only
+```
+
+`update-from-host.sh` fetches the host clone's branch over SSH into
+`from/<user>@<host>`, warns about uncommitted changes there (not fetched),
+and fast-forwards or merges into the current branch.
 
 ## Layout
 
 | File                   | Purpose                                              |
 |------------------------|------------------------------------------------------|
 | `profile`              | Login shells (bash or `/bin/sh`): `env.sh`, then `~/.bashrc` |
-| `bashrc`               | `env.sh` for every shell, then interactive: ls, prompt, scoped aliases |
+| `bashrc`               | `env.sh` for every shell, then interactive: history, completion, ls, prompt + title, scoped aliases |
 | `env.sh`               | Scope resolver; loads each scope's `path` + `env.sh` (POSIX sh) |
 | `inputrc`              | Readline config (includes `/etc/inputrc` first)      |
 | `bash_prompt.sh`       | Two-line ASCII PS1 with exit code, git branch/dirty  |
 | `install.sh`           | Stub installer + authorized_keys merge               |
+| `update-from-host.sh`  | Pull commits from another host's clone over SSH      |
 | `.ssh/authorized_keys` | Public keys deployed to every host                   |
 | `common/`, `os/`, `group/`, `host/`, `user/` | Scope directories (below) |
 

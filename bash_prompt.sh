@@ -1,7 +1,7 @@
 # bash_prompt.sh
 # Shared prompt for Windows (Git Bash) and Linux. Requires bash >= 4.4.
 #
-#   [ user@host  ] |X=1| [~/cwd]
+#   [ user:host  ] |X=1| [~/cwd]
 #   [ MMDD HHMMSS ] (branch*) #
 #
 #   - ASCII only: multibyte glyphs on the last prompt line make readline
@@ -56,8 +56,8 @@ _prompt_update() {
 [[ $PROMPT_COMMAND == *_prompt_update* ]] ||
     PROMPT_COMMAND="_prompt_update${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
 
-# Pad the user@host and timestamp boxes to a common width (fixed per shell)
-_ps_id='\u@\h'
+# Pad the user:host and timestamp boxes to a common width (fixed per shell)
+_ps_id='\u:\h'
 _ps_id=${_ps_id@P}
 _ps_w=$(( ${#_ps_id} > 11 ? ${#_ps_id} : 11 ))  # 11 = len("MMDD HHMMSS")
 printf -v _ps_pad1 '%*s' "$(( _ps_w - ${#_ps_id} ))" ''
@@ -65,7 +65,7 @@ printf -v _ps_pad2 '%*s' "$(( _ps_w - 11 ))" ''
 _ps_user=$dU
 (( EUID == 0 )) && _ps_user=$dR
 
-PS1="\n${dD}[ ${_ps_user}\u${dD}@${dH}\h${_ps_pad1}${dD} ]\${_ps_rc}\
+PS1="\n${dD}[ ${_ps_user}\u${dD}:${dH}\h${_ps_pad1}${dD} ]\${_ps_rc}\
 ${dD} [${dW}\w${dD}]
 ${dD}[ ${dT}\D{%m%d %H%M%S}${_ps_pad2}${dD} ]\${_ps_git}${dD} #${RESET} "
 unset _ps_id _ps_w _ps_pad1 _ps_pad2 _ps_user

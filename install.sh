@@ -19,7 +19,9 @@ _install_stub() {
         echo "ok        $target"
         return
     fi
-    if [[ -e "$target" || -L "$target" ]]; then
+    # Replace our own older stubs in place; back up anything else
+    if [[ -e "$target" || -L "$target" ]] &&
+            [[ "$(head -n1 "$target" 2>/dev/null)" != "# Managed by "* ]]; then
         mv "$target" "$target.pre-dotfiles.$STAMP"
         echo "backup    $target -> $target.pre-dotfiles.$STAMP"
     fi
@@ -53,7 +55,8 @@ export DOTFILES=\"$DOTFILES\"
 [ -f \"\$DOTFILES/bashrc\" ] && . \"\$DOTFILES/bashrc\""
 
 _install_stub "$HOME/.profile" "# Managed by $DOTFILES/install.sh
-[ -f \"$DOTFILES/profile\" ] && . \"$DOTFILES/profile\""
+export DOTFILES=\"$DOTFILES\"
+[ -f \"\$DOTFILES/profile\" ] && . \"\$DOTFILES/profile\""
 
 _install_stub "$HOME/.inputrc" "# Managed by $DOTFILES/install.sh
 \$include $DOTFILES/inputrc"

@@ -1,31 +1,23 @@
 # ~/dotfiles/bashrc: sourced by the ~/.bashrc stub written by install.sh
-# Shared across Windows (Git Bash) and Linux hosts. OS- and host-specific
-# behaviour lives in <layer>-<os>.sh / <layer>-<host>.sh override files.
+# Shared across Windows (Git Bash) and Linux hosts. Per-OS, group, host and
+# user behaviour lives in scope directories - see env.sh.
+
+DOTFILES="${DOTFILES:-$HOME/dotfiles}"
+
+# Environment for every shell, including `ssh host cmd` (Debian bash reads
+# ~/.bashrc for those) - must come before the interactive guard
+. "$DOTFILES/env.sh"
 
 # Interactive shells only
 [[ $- == *i* ]] || return
 
-DOTFILES="${DOTFILES:-$HOME/dotfiles}"
-
 # =============================================================================
-# Platform detection
-# =============================================================================
-# DOTFILES_OS: "windows" (Git Bash / MSYS / Cygwin) or "linux"
-case "$OSTYPE" in
-    msys*|cygwin*) DOTFILES_OS=windows ;;
-    *)             DOTFILES_OS=linux ;;
-esac
-
-# =============================================================================
-# Environment
+# Interactive environment
 # =============================================================================
 # ls: color + trailing type indicators
 export LS_OPTIONS='-F --color=auto'
 command -v dircolors >/dev/null && eval "$(dircolors)"
 alias ls='ls $LS_OPTIONS'
-
-export EDITOR="vim"
-export PATH="$HOME/.local/bin:$PATH"
 
 # =============================================================================
 # Prompt
@@ -33,16 +25,9 @@ export PATH="$HOME/.local/bin:$PATH"
 . "$DOTFILES/bash_prompt.sh"
 
 # =============================================================================
-# Addresses & Aliases
+# Scoped aliases / functions (common, os, groups, host, user, local)
 # =============================================================================
-# Addresses first so aliases can reference them. Each layer loads global,
-# then OS (<name>-<os>.sh), then host (<name>-<short hostname, lowercase>.sh);
-# later files override earlier ones. Secrets are not loaded here - see
-# secret() in alias.sh
-_host="${HOSTNAME%%.*}"
-for _layer in addresses alias; do
-    for _f in "$DOTFILES/$_layer"{,-"$DOTFILES_OS",-"${_host,,}"}.sh; do
-        [[ -f "$_f" ]] && . "$_f"
-    done
+for _s in $DOTFILES_SCOPES; do
+    [[ -f "$DOTFILES/$_s/alias.sh" ]] && . "$DOTFILES/$_s/alias.sh"
 done
-unset _f _layer _host
+unset _s

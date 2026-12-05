@@ -1,11 +1,11 @@
-# Secrets never live in this repo - see secret() in alias.sh
+# Secrets never live in this repo - see secret() in common/alias.sh
 secrets/
 *.secret
 *.key
 *.pem
 
-# Machine-local scratch overrides
-*.local.sh
+# Machine-local overrides (the `local` scope)
+local/
 
 # Claude Code project notes / cached commit messages
 .claude/

@@ -1,7 +1,10 @@
 # ~/dotfiles/profile: sourced by the ~/.profile stub written by install.sh
-# Executed by Bourne-compatible login shells.
+# Executed by Bourne-compatible login shells (bash, or /bin/sh).
 
-if [ -n "$BASH" ] && [ -f "$HOME/.bashrc" ]; then
+DOTFILES="${DOTFILES:-$HOME/dotfiles}"
+. "$DOTFILES/env.sh"
+
+if [ -n "${BASH-}" ] && [ -f "$HOME/.bashrc" ]; then
     . "$HOME/.bashrc"
 fi
 

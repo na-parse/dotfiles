@@ -19,7 +19,9 @@ _install_stub() {
         echo "ok        $target"
         return
     fi
-    if [[ -e "$target" || -L "$target" ]]; then
+    # Replace our own older stubs in place; back up anything else
+    if [[ -e "$target" || -L "$target" ]] &&
+            [[ "$(head -n1 "$target" 2>/dev/null)" != "# Managed by "* ]]; then
         mv "$target" "$target.pre-dotfiles.$STAMP"
         echo "backup    $target -> $target.pre-dotfiles.$STAMP"
     fi
@@ -53,7 +55,8 @@ export DOTFILES=\"$DOTFILES\"
 [ -f \"\$DOTFILES/bashrc\" ] && . \"\$DOTFILES/bashrc\""
 
 _install_stub "$HOME/.profile" "# Managed by $DOTFILES/install.sh
-[ -f \"$DOTFILES/profile\" ] && . \"$DOTFILES/profile\""
+export DOTFILES=\"$DOTFILES\"
+[ -f \"\$DOTFILES/profile\" ] && . \"\$DOTFILES/profile\""
 
 _install_stub "$HOME/.inputrc" "# Managed by $DOTFILES/install.sh
 \$include $DOTFILES/inputrc"
@@ -62,6 +65,17 @@ _install_stub "$HOME/.inputrc" "# Managed by $DOTFILES/install.sh
 # SSH
 # =============================================================================
 _merge_keys "$DOTFILES/.ssh/authorized_keys" "$HOME/.ssh/authorized_keys"
+
+# =============================================================================
+# Git identity for commits made in this clone, only where none is configured
+# (ops VM accounts) - see update-from-host.sh
+# =============================================================================
+if ! git -C "$DOTFILES" config user.email >/dev/null; then
+    git -C "$DOTFILES" config user.name "na-parse"
+    git -C "$DOTFILES" config user.email \
+        "18557703+na-parse@users.noreply.github.com"
+    echo "git       repo-local identity set in $DOTFILES"
+fi
 
 # Git Bash prefers ~/.bash_profile over ~/.profile; warn if one shadows ours
 if [[ -f "$HOME/.bash_profile" ]]; then

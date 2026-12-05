@@ -1,0 +1,6 @@
+# Prepended to PATH when the directory exists (first line wins)
+~/bin
+~/.local/bin
+~/.cargo/bin
+~/.bun/bin
+~/go/bin

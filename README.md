@@ -9,6 +9,9 @@ git clone git@github.com:na-parse/dotfiles.git ~/dotfiles
 ~/dotfiles/install.sh
 ```
 
+The repo is public: hosts without GitHub credentials can clone
+`https://github.com/na-parse/dotfiles.git` instead.
+
 `install.sh` writes thin stubs to `~/.bashrc`, `~/.profile` and `~/.inputrc`
 that source the files in this repo, and merges `.ssh/authorized_keys` into
 `~/.ssh/authorized_keys`. Existing files are moved to
@@ -40,27 +43,9 @@ dotfiles: 3 behind - update: dotup
 Silent when up to date or when there is no clone/upstream. Disable with
 `DOTFILES_UPDATE_CHECK=0` (e.g. in `local/env.sh`).
 
-### Servers (read-only deploy key)
+### Commits made on another host
 
-Servers clone with a shared **read-only** deploy key and never hold a
-credential that can write to GitHub. Pushes from a server use the operator's
-forwarded SSH agent (`ssh -A`), via `pushurl`:
-
-```bash
-# ~/.ssh/config
-Host github-dotfiles
-    HostName github.com
-    User git
-    IdentityFile ~/.ssh/deploy_dotfiles
-    IdentitiesOnly yes
-
-git clone git@github-dotfiles:na-parse/dotfiles.git ~/dotfiles
-git -C ~/dotfiles config remote.origin.pushurl git@github.com:na-parse/dotfiles.git
-~/dotfiles/install.sh
-```
-
-Without a forwarded agent the push fails cleanly. Commit on the server
-instead and pull it to a workstation:
+Pull commits from a host's clone to a workstation, then push from there:
 
 ```bash
 ~/dotfiles/update-from-host.sh na@xo     # fetch, show, fast-forward/merge

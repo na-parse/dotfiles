@@ -1,0 +1,17 @@
+#!/bin/sh
+# hooks/post-merge: re-run install.sh after a pull/merge brings in changes, so
+# new install targets and authorized_keys reach every clone (ops VMs via
+# vmupgrade, workstations via dotup or git pull). Enabled per clone by
+# install.sh (core.hooksPath=hooks). Never fails the merge.
+top=$(git rev-parse --show-toplevel) || exit 0
+# Hooks run with GIT_DIR etc. set; clear them so install.sh's git calls
+# resolve the repo themselves
+unset $(git rev-parse --local-env-vars)
+# install.sh writes into $HOME: only for the clone's owner (e.g. not root
+# pulling another user's clone)
+if [ ! -O "$top" ]; then
+    echo "dotfiles: $top not owned by $(id -un); skipped install.sh" >&2
+    exit 0
+fi
+"$top/install.sh" --quiet || echo "dotfiles: install.sh failed ($?)" >&2
+exit 0

@@ -1,0 +1,4 @@
+#!/bin/sh
+# hooks/post-rewrite: `git pull --rebase` runs this instead of post-merge
+[ "$1" = rebase ] && exec "$(dirname "$0")/post-merge"
+exit 0

@@ -4,7 +4,12 @@
 # Writes thin stubs (not symlinks - Git Bash symlinks silently degrade to
 # copies without Developer Mode). Existing files that differ from the stub
 # are backed up to <file>.pre-dotfiles.<timestamp>. Safe to re-run.
+# Enables hooks/ so it re-runs itself after every pull.
+#   -q, --quiet   print only changes and warnings (used by hooks/post-merge)
 set -euo pipefail
+
+QUIET=
+[[ ${1-} == -q || ${1-} == --quiet ]] && QUIET=1
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STAMP="$(date +%Y%m%d-%H%M%S)"
@@ -12,11 +17,14 @@ STAMP="$(date +%Y%m%d-%H%M%S)"
 # =============================================================================
 # Helpers
 # =============================================================================
+# Status line for something already in place; silent with --quiet
+_ok() { [[ $QUIET ]] || echo "ok        $1"; }
+
 # Write stub content to target, backing up anything different already there
 _install_stub() {
     local target="$1" content="$2"
     if [[ -f "$target" ]] && [[ "$(cat "$target")" == "$content" ]]; then
-        echo "ok        $target"
+        _ok "$target"
         return
     fi
     # Replace our own older stubs in place; back up anything else
@@ -44,7 +52,11 @@ _merge_keys() {
         added=$((added + 1))
     done < "$src"
     chmod 600 "$target"
-    echo "merged    $target (+$added key(s))"
+    if (( added )); then
+        echo "merged    $target (+$added key(s))"
+    else
+        _ok "$target"
+    fi
 }
 
 # =============================================================================
@@ -77,8 +89,21 @@ if ! git -C "$DOTFILES" config user.email >/dev/null; then
     echo "git       repo-local identity set in $DOTFILES"
 fi
 
+# =============================================================================
+# Hooks: re-run this installer after every pull/merge (hooks/post-merge), so
+# new install targets and authorized_keys apply without anyone remembering
+# =============================================================================
+hooks_path="$(git -C "$DOTFILES" config --local core.hooksPath || true)"
+case "$hooks_path" in
+    hooks) _ok "core.hooksPath=hooks" ;;
+    "")    git -C "$DOTFILES" config --local core.hooksPath hooks
+           echo "hooks     core.hooksPath=hooks (install.sh re-runs after pull)" ;;
+    *)     echo "note: core.hooksPath is '$hooks_path', not changed; install.sh"
+           echo "      will not re-run after pull" ;;
+esac
+
 # Git Bash prefers ~/.bash_profile over ~/.profile; warn if one shadows ours
-if [[ -f "$HOME/.bash_profile" ]]; then
+if [[ -z $QUIET && -f "$HOME/.bash_profile" ]]; then
     echo "note: ~/.bash_profile exists and takes precedence over ~/.profile;"
     echo "      make sure it sources ~/.profile or ~/.bashrc"
 fi

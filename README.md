@@ -23,9 +23,10 @@ changes immediately. `install.sh` also sets `core.hooksPath=hooks`, so every
 pull that brings in changes (`dotup`, `git pull`, `pull --rebase`, or an
 automated pull on servers) re-runs `install.sh --quiet`: new stubs and
 `authorized_keys` additions apply without a manual re-install, and only
-changes are printed. The hook skips clones not owned by the current user
-(e.g. root pulling another account's clone). Existing clones need one manual
-`install.sh` run to enable it.
+changes are printed. The hook only acts on the clone `~/.bashrc` points at,
+so extra clones (workstation dev copies, root pulling another account's
+clone) are skipped. Existing clones need one manual `install.sh` run to
+enable it.
 
 Interactive shells check for updates but never pull. At most once a day
 `origin` is fetched in the background (detached, time-limited, no prompts);

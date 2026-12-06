@@ -18,8 +18,20 @@ be made on any host. Re-running it is a no-op. Stubs are used instead of
 symlinks because Git Bash `ln -s` silently creates copies unless Developer
 Mode and `MSYS=winsymlinks:nativestrict` are set.
 
-Update with `git -C ~/dotfiles pull --ff-only`; new shells pick up changes
-immediately.
+Update with `dotup` (`git -C ~/dotfiles pull --ff-only`); new shells pick up
+changes immediately.
+
+Interactive shells check for updates but never pull. At most once a day
+`origin` is fetched in the background (detached, time-limited, no prompts);
+each login then reports, without network, if the clone is behind, ahead or
+has local edits (the latter two break an ff-only pull):
+
+```
+dotfiles: 3 behind - update: dotup
+```
+
+Silent when up to date or when there is no clone/upstream. Disable with
+`DOTFILES_UPDATE_CHECK=0` (e.g. in `local/env.sh`).
 
 ### Servers (read-only deploy key)
 

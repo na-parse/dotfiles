@@ -10,3 +10,9 @@ secret() {
     [[ -r "$f" ]] || { echo "secret: '$1' not found in ${f%/*}" >&2; return 1; }
     cat "$f"
 }
+
+# =============================================================================
+# dotfiles
+# =============================================================================
+# Fast-forward this clone; new shells pick up the change (see bashrc check)
+alias dotup='git -C "$DOTFILES" pull --ff-only'

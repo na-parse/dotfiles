@@ -19,7 +19,13 @@ symlinks because Git Bash `ln -s` silently creates copies unless Developer
 Mode and `MSYS=winsymlinks:nativestrict` are set.
 
 Update with `dotup` (`git -C ~/dotfiles pull --ff-only`); new shells pick up
-changes immediately.
+changes immediately. `install.sh` also sets `core.hooksPath=hooks`, so every
+pull that brings in changes (`dotup`, `git pull`, `pull --rebase`, or an
+automated pull on servers) re-runs `install.sh --quiet`: new stubs and
+`authorized_keys` additions apply without a manual re-install, and only
+changes are printed. The hook skips clones not owned by the current user
+(e.g. root pulling another account's clone). Existing clones need one manual
+`install.sh` run to enable it.
 
 Interactive shells check for updates but never pull. At most once a day
 `origin` is fetched in the background (detached, time-limited, no prompts);
@@ -73,7 +79,8 @@ and fast-forwards or merges into the current branch.
 | `env.sh`               | Scope resolver; loads each scope's `path` + `env.sh` (POSIX sh) |
 | `inputrc`              | Readline config (includes `/etc/inputrc` first)      |
 | `bash_prompt.sh`       | Two-line ASCII PS1 with exit code, git branch/dirty  |
-| `install.sh`           | Stub installer + authorized_keys merge               |
+| `install.sh`           | Stub installer + authorized_keys merge (`-q`: changes only) |
+| `hooks/`               | `post-merge`/`post-rewrite`: re-run `install.sh -q` after pull |
 | `update-from-host.sh`  | Pull commits from another host's clone over SSH      |
 | `.ssh/authorized_keys` | Public keys deployed to every host                   |
 | `common/`, `os/`, `group/`, `host/`, `user/` | Scope directories (below) |

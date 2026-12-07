@@ -1,5 +1,5 @@
 # bash_prompt.sh
-# Shared prompt for Windows (Git Bash) and Linux. Requires bash >= 4.4.
+# Shared prompt for Windows (Git Bash), Linux and macOS. Requires bash >= 4.4.
 #
 #   [ user:host  ] |X=1| [~/cwd]
 #   [ MMDD HHMMSS ] (branch*) #

@@ -1,6 +1,6 @@
 # ~/dotfiles/bashrc: sourced by the ~/.bashrc stub written by install.sh
-# Shared across Windows (Git Bash) and Linux hosts. Per-OS, group, host and
-# user behaviour lives in scope directories - see env.sh.
+# Shared across Windows (Git Bash), Linux and macOS hosts. Per-OS, group, host
+# and user behaviour lives in scope directories - see env.sh.
 
 DOTFILES="${DOTFILES:-$HOME/dotfiles}"
 
@@ -22,11 +22,14 @@ HISTFILESIZE=20000
 HISTTIMEFORMAT='%F %T '
 shopt -s histappend
 
-# Completion for non-login shells too (su, tmux panes); login shells already
-# load it from /etc/profile.d
-if [[ -z ${BASH_COMPLETION_VERSINFO-} ]] && ! shopt -oq posix &&
-        [[ -r /usr/share/bash-completion/bash_completion ]]; then
-    . /usr/share/bash-completion/bash_completion
+# Completion: system (Debian; login shells may already have it from
+# /etc/profile.d) or Homebrew bash-completion@2 (macOS)
+if [[ -z ${BASH_COMPLETION_VERSINFO-} ]] && ! shopt -oq posix; then
+    for _bc in /usr/share/bash-completion/bash_completion \
+            "${HOMEBREW_PREFIX:-/opt/homebrew}/etc/profile.d/bash_completion.sh"; do
+        [[ -r $_bc ]] && { . "$_bc"; break; }
+    done
+    unset _bc
 fi
 
 # ls: color + trailing type indicators

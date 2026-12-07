@@ -1,6 +1,6 @@
 # dotfiles
 
-Bash shell profile shared across Windows (Git Bash) and Linux hosts.
+Bash shell profile shared across Windows (Git Bash), Linux and macOS hosts.
 
 ## Install
 
@@ -11,6 +11,21 @@ git clone git@github.com:na-parse/dotfiles.git ~/dotfiles
 
 The repo is public: hosts without GitHub credentials can clone
 `https://github.com/na-parse/dotfiles.git` instead.
+
+### macOS
+
+macOS ships bash 3.2 and defaults to zsh; switch to Homebrew bash first:
+
+```bash
+brew install bash bash-completion@2
+echo /opt/homebrew/bin/bash | sudo tee -a /etc/shells
+chsh -s /opt/homebrew/bin/bash
+```
+
+Terminal.app must use the default login shell (Settings > General). Then
+clone and run `install.sh` as above. With Apple's git (no Homebrew git),
+`install.sh` links its `git-completion.bash` into
+`~/.local/share/bash-completion/completions/`.
 
 `install.sh` writes thin stubs to `~/.bashrc`, `~/.profile` and `~/.inputrc`
 that source the files in this repo, and merges `.ssh/authorized_keys` into
@@ -79,7 +94,7 @@ earlier):
 | Order | Scope                | Applies to                                     |
 |-------|----------------------|------------------------------------------------|
 | 1     | `common/`            | Every host                                     |
-| 2     | `os/<os>/`           | `windows` (Git Bash/MSYS/Cygwin) or `linux`    |
+| 2     | `os/<os>/`           | `windows` (Git Bash/MSYS/Cygwin), `macos` or `linux` |
 | 3     | `group/<name>/`      | Hosts listed in `group/<name>/hosts` (one per line, globs allowed, e.g. `dns*`) |
 | 4     | `host/<host>/`       | Short host name, lowercase (`host/lambda-11/`) |
 | 5     | `user/<user>/`       | Login name (`user/root/`)                      |
@@ -121,4 +136,6 @@ not managed here.
 
 ## Requirements
 
-bash >= 4.4, git >= 2.13 (for `git status --porcelain=v1`).
+bash >= 4.4, git >= 2.13 (for `git status --porcelain=v1`). On macOS:
+Homebrew (Apple silicon, `/opt/homebrew`) bash and bash-completion@2.
+`install.sh` notes when the login shell is older bash or not bash.

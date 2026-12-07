@@ -102,6 +102,32 @@ case "$hooks_path" in
            echo "      will not re-run after pull" ;;
 esac
 
+# =============================================================================
+# macOS: Apple's git keeps its bash completion inside the developer tools,
+# where bash-completion does not look; link it into the user completion dir
+# (lazy-loaded). Homebrew git ships its own. An existing file is left alone
+# =============================================================================
+if [[ $(uname -s) == Darwin && ! -x /opt/homebrew/bin/git ]] &&
+        src="$(xcode-select -p 2>/dev/null)/usr/share/git-core/git-completion.bash" &&
+        [[ -r $src ]]; then
+    dst="${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions/git"
+    if [[ -e $dst || -L $dst ]]; then
+        _ok "$dst"
+    else
+        mkdir -p "${dst%/*}" && ln -s "$src" "$dst"
+        echo "linked    $dst -> $src"
+    fi
+fi
+
+# =============================================================================
+# Warnings
+# =============================================================================
+# The prompt needs bash >= 4.4 (macOS ships 3.2 and defaults to zsh)
+if [[ -z $QUIET ]] && ! "${SHELL:-/bin/sh}" -c \
+        '(( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] >= 404 ))' 2>/dev/null; then
+    echo "note: login shell ${SHELL:-unset} is not bash >= 4.4; see README"
+fi
+
 # Git Bash prefers ~/.bash_profile over ~/.profile; warn if one shadows ours
 if [[ -z $QUIET && -f "$HOME/.bash_profile" ]]; then
     echo "note: ~/.bash_profile exists and takes precedence over ~/.profile;"

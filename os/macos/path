@@ -1,0 +1,2 @@
+# Unversioned python/pip for Homebrew's default python
+/opt/homebrew/opt/python/libexec/bin

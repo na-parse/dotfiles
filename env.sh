@@ -19,6 +19,7 @@ DOTFILES="${DOTFILES:-$HOME/dotfiles}"
 if [ -z "${DOTFILES_OS-}" ]; then
     case "${OSTYPE:-$(uname -s)}" in
         msys*|cygwin*|MINGW*|MSYS*|CYGWIN*) DOTFILES_OS=windows ;;
+        darwin*|Darwin)                     DOTFILES_OS=macos ;;
         *)                                  DOTFILES_OS=linux ;;
     esac
 fi

@@ -102,8 +102,13 @@ available to every scope file.
 ## Secrets
 
 Secrets are never stored in this repo or exported to the environment.
-`secret <name>` prints `${SECRETS_DIR:-~/.config/secrets}/<name>` on demand.
-Swap the body of `secret()` in `common/alias.sh` to use another backend.
+Each host holds only the files it uses, as `~/.secrets/<type>/<file>`
+(e.g. `~/.secrets/unifi/config.ini`); `<type>` is the format a consumer
+reads, usually the product name. Directories `700`, files `600`.
+
+`secret <type>/<file>` prints one file on demand, trailing whitespace
+stripped. `SECRETS_DIR` overrides `~/.secrets`. Swap the body of `secret()`
+in `common/alias.sh` to use another backend.
 
 ## SSH keys
 

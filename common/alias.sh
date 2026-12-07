@@ -3,12 +3,16 @@
 # =============================================================================
 # Secrets
 # =============================================================================
-# Print one secret by name. Read on demand, never exported. This is the single
-# backend hook - swap the body to call another secret store later
+# Print one secret: ${SECRETS_DIR:-~/.secrets}/<type>/<file>. Read on demand,
+# never exported. Trailing whitespace is stripped (files cross Windows and
+# Linux). This is the single backend hook - swap the body for another store
 secret() {
-    local f="${SECRETS_DIR:-$HOME/.config/secrets}/$1"
-    [[ -r "$f" ]] || { echo "secret: '$1' not found in ${f%/*}" >&2; return 1; }
-    cat "$f"
+    local d="${SECRETS_DIR:-$HOME/.secrets}" v
+    [[ $1 == ?*/?* && $1 != /* ]] || {
+        echo "usage: secret <type>/<file>" >&2; return 2; }
+    [[ -r "$d/$1" ]] || { echo "secret: '$1' not found in $d" >&2; return 1; }
+    v=$(<"$d/$1")
+    printf '%s\n' "${v%"${v##*[![:space:]]}"}"
 }
 
 # =============================================================================

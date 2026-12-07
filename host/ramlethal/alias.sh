@@ -1,4 +1,4 @@
-# host/lambda-11/alias.sh
+# host/ramlethal/alias.sh
 
 alias cdcode="cd /w/Code/"
 alias python3="python"

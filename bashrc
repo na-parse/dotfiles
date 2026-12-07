@@ -26,7 +26,7 @@ shopt -s histappend
 # /etc/profile.d) or Homebrew bash-completion@2 (macOS)
 if [[ -z ${BASH_COMPLETION_VERSINFO-} ]] && ! shopt -oq posix; then
     for _bc in /usr/share/bash-completion/bash_completion \
-            "${HOMEBREW_PREFIX-}/etc/profile.d/bash_completion.sh"; do
+            "${HOMEBREW_PREFIX:-/opt/homebrew}/etc/profile.d/bash_completion.sh"; do
         [[ -r $_bc ]] && { . "$_bc"; break; }
     done
     unset _bc
